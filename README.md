@@ -358,7 +358,7 @@ make dev
 ### High Priority
 1. **Authentication & Authorization** - JWT tokens, RBAC
 2. **Real FX Integration** - Connect to live exchange rate providers
-3. **Payment Rails** - SWIFT/SEPA/ACH for external payments
+3. **Payment Rails** - SWIFT/SEPA/ACH for international, NIP/NEFT for Nigeria
 4. **Event Sourcing** - Store all state changes as events
 5. **Retry Queue** - Failed external payments retry with backoff
 
