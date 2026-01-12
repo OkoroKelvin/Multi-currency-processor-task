@@ -1,0 +1,648 @@
+basePath: /
+definitions:
+  apierror.Error:
+    properties:
+      code:
+        type: string
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      message:
+        type: string
+    type: object
+  dto.AccountResponse:
+    properties:
+      account_number:
+        type: string
+      account_type:
+        type: string
+      balance:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      external_account_name:
+        type: string
+      external_account_number:
+        type: string
+      external_bank_code:
+        type: string
+      id:
+        type: string
+      is_external:
+        type: boolean
+      status:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.BalanceResponse:
+    properties:
+      account_id:
+        type: string
+      as_of:
+        type: string
+      balance:
+        type: string
+      currency:
+        type: string
+    type: object
+  dto.CreateAccountRequest:
+    properties:
+      account_number:
+        type: string
+      account_type:
+        type: string
+      currency:
+        type: string
+      initial_balance:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.CreateExternalAccountRequest:
+    properties:
+      account_number:
+        type: string
+      currency:
+        type: string
+      external_account_name:
+        type: string
+      external_account_number:
+        type: string
+      external_bank_code:
+        type: string
+    type: object
+  dto.CurrencyInfoResponse:
+    properties:
+      code:
+        type: string
+      decimal_places:
+        type: integer
+      name:
+        type: string
+      symbol:
+        type: string
+    type: object
+  dto.ExchangeRateResponse:
+    properties:
+      effective_at:
+        type: string
+      from_currency:
+        type: string
+      rate:
+        type: string
+      source:
+        type: string
+      to_currency:
+        type: string
+    type: object
+  dto.ExternalPaymentRequest:
+    properties:
+      amount:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      from_account_id:
+        type: string
+      idempotency_key:
+        type: string
+      reference:
+        type: string
+      to_account_id:
+        type: string
+    type: object
+  dto.HealthResponse:
+    properties:
+      checks:
+        additionalProperties:
+          type: string
+        type: object
+      status:
+        type: string
+      timestamp:
+        type: string
+    type: object
+  dto.InternalPaymentRequest:
+    properties:
+      amount:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      from_account_id:
+        type: string
+      idempotency_key:
+        type: string
+      reference:
+        type: string
+      to_account_id:
+        type: string
+    type: object
+  dto.LedgerEntryResponse:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: string
+      balance_after:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      entry_type:
+        type: string
+      id:
+        type: string
+      transaction_id:
+        type: string
+    type: object
+  dto.PaginatedResponse:
+    properties:
+      data: {}
+      pagination:
+        $ref: '#/definitions/dto.Pagination'
+    type: object
+  dto.Pagination:
+    properties:
+      has_more:
+        type: boolean
+      limit:
+        type: integer
+      offset:
+        type: integer
+    type: object
+  dto.TransactionResponse:
+    properties:
+      amount:
+        type: string
+      completed_at:
+        type: string
+      converted_amount:
+        type: string
+      converted_currency:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      exchange_rate:
+        type: string
+      failure_reason:
+        type: string
+      from_account_id:
+        type: string
+      id:
+        type: string
+      idempotency_key:
+        type: string
+      metadata:
+        additionalProperties: true
+        type: object
+      reference:
+        type: string
+      status:
+        type: string
+      to_account_id:
+        type: string
+      transaction_type:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a production-ready multi-currency payment processing system
+    in Go with PostgreSQL.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Multi-Currency Payment Processor API
+  version: "1.0"
+paths:
+  /api/v1/accounts:
+    get:
+      description: Fetch paginated list of all accounts
+      parameters:
+      - default: 20
+        description: Pagination limit
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Pagination offset
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.PaginatedResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AccountResponse'
+                  type: array
+              type: object
+      summary: List all accounts
+      tags:
+      - accounts
+    post:
+      consumes:
+      - application/json
+      description: Initialize a checking or savings account for a user
+      parameters:
+      - description: Account Creation Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Create a new internal account
+      tags:
+      - accounts
+  /api/v1/accounts/{id}:
+    get:
+      description: Fetch an account by its unique ID
+      parameters:
+      - description: Account ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Get account details
+      tags:
+      - accounts
+  /api/v1/accounts/{id}/balance:
+    get:
+      description: Fetch current balance for a specific account
+      parameters:
+      - description: Account ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.BalanceResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Get account balance
+      tags:
+      - accounts
+  /api/v1/accounts/{id}/freeze:
+    post:
+      description: Disable all operations for an account
+      parameters:
+      - description: Account ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Freeze an account
+      tags:
+      - accounts
+  /api/v1/accounts/{id}/ledger:
+    get:
+      description: Fetch paginated ledger entries for an account
+      parameters:
+      - description: Account ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 20
+        description: Pagination limit
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Pagination offset
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.PaginatedResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.LedgerEntryResponse'
+                  type: array
+              type: object
+      summary: Get account ledger
+      tags:
+      - accounts
+  /api/v1/accounts/{id}/transactions:
+    get:
+      description: Fetch paginated transaction history for an account
+      parameters:
+      - description: Account ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 20
+        description: Pagination limit
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Pagination offset
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.PaginatedResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.TransactionResponse'
+                  type: array
+              type: object
+      summary: List account transactions
+      tags:
+      - accounts
+  /api/v1/accounts/{id}/unfreeze:
+    post:
+      description: Re-enable operations for a frozen account
+      parameters:
+      - description: Account ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Unfreeze an account
+      tags:
+      - accounts
+  /api/v1/accounts/external:
+    post:
+      consumes:
+      - application/json
+      description: Register an external bank account for transfers
+      parameters:
+      - description: External Account Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateExternalAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Create an external account
+      tags:
+      - accounts
+  /api/v1/currencies:
+    get:
+      description: Fetch information about all supported currencies
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.CurrencyInfoResponse'
+            type: array
+      summary: Get supported currencies
+      tags:
+      - currencies
+  /api/v1/exchange-rates:
+    get:
+      description: Fetch latest exchange rates for all currency pairs
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.ExchangeRateResponse'
+            type: array
+      summary: Get all exchange rates
+      tags:
+      - currencies
+  /api/v1/payments/{id}:
+    get:
+      description: Fetch transaction details by ID
+      parameters:
+      - description: Transaction ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+      summary: Get transaction
+      tags:
+      - payments
+  /api/v1/payments/{id}/ledger:
+    get:
+      description: Fetch ledger entries associated with a transaction
+      parameters:
+      - description: Transaction ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.LedgerEntryResponse'
+            type: array
+      summary: Get transaction ledger
+      tags:
+      - payments
+  /api/v1/payments/external:
+    post:
+      consumes:
+      - application/json
+      description: Transfer funds to an external bank account
+      parameters:
+      - description: External Payment Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ExternalPaymentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Idempotent response
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+      summary: Process external payment
+      tags:
+      - payments
+  /api/v1/payments/internal:
+    post:
+      consumes:
+      - application/json
+      description: Transfer funds between two internal accounts
+      parameters:
+      - description: Internal Payment Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.InternalPaymentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Idempotent response
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/apierror.Error'
+        "409":
+          description: Idempotency conflict
+          schema:
+            $ref: '#/definitions/apierror.Error'
+        "422":
+          description: Insufficient balance or inactive account
+          schema:
+            $ref: '#/definitions/apierror.Error'
+      summary: Process internal payment
+      tags:
+      - payments
+  /health/live:
+    get:
+      description: Check if the service is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.HealthResponse'
+      summary: Liveness probe
+      tags:
+      - health
+  /health/ready:
+    get:
+      description: Check if the service and its dependencies are ready
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.HealthResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.HealthResponse'
+      summary: Readiness probe
+      tags:
+      - health
+swagger: "2.0"

@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: payment-processor-db
+    environment:
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments_secret
+      POSTGRES_DB: payments_db
+    ports:
+      - "54329:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # To start fresh: docker-compose down && docker volume rm multi-currency-processor_postgres_data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U payments -d payments_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - payment-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payment-processor-app
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://payments:payments_secret@postgres:5432/payments_db?sslmode=disable
+      - SERVER_PORT=8080
+      - LOG_LEVEL=debug
+      - ENVIRONMENT=development
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - payment-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+
+networks:
+  payment-network:
+    driver: bridge

@@ -1,4 +1,4 @@
-# Multi-Currency Payment Processing System
+﻿# Multi-Currency Payment Processing System
 
 A production-ready multi-currency payment processing system built with Go and PostgreSQL, implementing **double-entry bookkeeping** for financial integrity.
 
@@ -381,5 +381,5 @@ MIT License
 
 ---
 
-Built with ❤️ By Kelvin Okoro email: okorokelvinemoakpo@yahoo.com#   M u l t i - c u r r e n c y - p r o c e s s o r - t a s k  
- 
+
+Built with ❤️ By Kelvin Okoro email: okorokelvinemoakpo@yahoo.com
